@@ -21,7 +21,7 @@ jobs:
           - os: macos-26
             artifact: macos
 
-          - os: windows-latest
+          - os: windows-2022
             artifact: windows
 
           - os: ubuntu-26.04
@@ -54,11 +54,12 @@ jobs:
           brew install lld@20
           echo "$(brew --prefix llvm@20)/bin" >> $GITHUB_PATH
           echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)" >> $GITHUB_ENV
-
-      - name: Install Zip
+      
+      - name: Install Zip and CMake
         if: matrix.artifact == 'windows'
         run: |
           choco install -y zip
+          python3 -m pip install "cmake~=4.0"
 
       - name: Configure Web Cross Compiler
         if: matrix.artifact == 'web'
