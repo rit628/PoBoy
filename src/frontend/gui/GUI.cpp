@@ -10,6 +10,9 @@
 #include <array>
 #include <iostream>
 #include <string>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
 
 GUI::GUI() {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD)) {
@@ -91,6 +94,14 @@ template<bool Unlocked>
 void GUI::updateSpeed() {
     speedUnlocked = Unlocked;
     renderer->setVsync<!Unlocked>();
+    #ifdef __EMSCRIPTEN__
+    if constexpr (Unlocked) {
+        emscripten_set_main_loop_timing(EM_TIMING_SETIMMEDIATE, 0);
+    }
+    else {
+        emscripten_set_main_loop_timing(EM_TIMING_RAF, 1);
+    }
+    #endif
     gb->resetClock();
 }
 
